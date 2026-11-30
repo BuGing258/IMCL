@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 // 全局界面状态（Svelte 5 runes）。
 // 已接后端：系统状态、下载安装、已安装版本。其余（Mod 市场、启动游戏、账户登录）仍是前端模拟。
 import { listen } from "@tauri-apps/api/event";
-import { api, isTauri, type JavaOffer, type GameExit, type InstallRequest, type MsAccountInfo, type JavaInfo, type LoaderKind, type ProgressEvent, type VersionSettings, type MemoryPlan } from "./api";
+import { api, isTauri, type JavaOffer, type GameExit, type InstallRequest, type MsAccountInfo, type JavaInfo, type LoaderKind, type ProgressEvent, type VersionSettings, type MemoryPlan, type UpdateInfo } from "./api";
 import { mockPacks, packLook, type Loader, type Pack, type ResKind, type MarketKind } from "./mock";
 
 export { isTauri };
@@ -1123,6 +1123,7 @@ export const installs = new Installs();
 
 /** 启动时：取默认游戏目录，然后扫描已安装的版本 */
 export async function initBackend() {
+  launcher.load();
   appearance.load();
   javas.load();
   accounts.syncMicrosoft();
@@ -1421,6 +1422,35 @@ class SysMon {
   }
 }
 export const sysmon = new SysMon();
+
+/* ---------- 启动器本身：内置的 Client ID、新版本 ---------- */
+class Launcher {
+  /** 打包时有没有内置微软 Client ID；还没问到时为 null */
+  builtinClientId = $state<boolean | null>(null);
+  /** GitHub 上更新的版本，没有时为 null */
+  update = $state<UpdateInfo | null>(null);
+  checking = $state(false);
+
+  load() {
+    api
+      .msBuiltinClientId()
+      .then((v) => (this.builtinClientId = v))
+      .catch(() => (this.builtinClientId = false));
+    // 启动后过一会儿再查，不和启动抢网络；查不到（没网、GitHub 连不上）就算了
+    setTimeout(() => this.checkUpdate().catch(() => {}), 3000);
+  }
+
+  async checkUpdate() {
+    this.checking = true;
+    try {
+      this.update = await api.checkUpdate();
+      return this.update;
+    } finally {
+      this.checking = false;
+    }
+  }
+}
+export const launcher = new Launcher();
 
 /* ---------- 轻提示 ---------- */
 class Toast {

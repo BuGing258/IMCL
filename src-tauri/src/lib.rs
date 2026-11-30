@@ -14,6 +14,7 @@ pub mod online_mod;
 pub mod skin;
 pub mod sysmon;
 pub mod task;
+pub mod update;
 pub mod ygg;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -89,6 +90,8 @@ pub fn run() {
             commands::modrinth_identify,
             commands::ms_login,
             commands::ms_login_cancel,
+            commands::ms_builtin_client_id,
+            commands::check_update,
             commands::ms_accounts,
             commands::ms_remove,
             commands::default_skins,

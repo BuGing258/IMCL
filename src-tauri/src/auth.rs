@@ -238,9 +238,15 @@ pub async fn refresh_skin(app: &AppHandle, id: &str) -> Result<Option<String>> {
 
 /* ---------------- 对外 ---------------- */
 
-/// 设备码登录：先推送 `ms-device-code` 事件让用户去浏览器输入代码，再等用户完成
+/// 打包时编进来的 Client ID（见 build.rs）；从源码自己编译、没有提供时为 None
+pub fn builtin_client_id() -> Option<&'static str> {
+    Some(env!("IMCL_MS_CLIENT_ID")).filter(|s| !s.is_empty())
+}
+
+/// 设备码登录：先推送 `ms-device-code` 事件让用户去浏览器输入代码，再等用户完成。
+/// 有内置的 Client ID 时总是用内置的（界面上也不显示填写的地方）
 pub async fn login(app: &AppHandle, client_id: &str, cancel: Arc<AtomicBool>) -> Result<AccountInfo> {
-    let client_id = client_id.trim();
+    let client_id = builtin_client_id().unwrap_or(client_id.trim());
     if client_id.is_empty() {
         bail!("还没填写微软登录用的 Client ID，请先到设置里填写");
     }

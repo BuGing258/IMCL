@@ -69,6 +69,13 @@ export interface OnlineModStatus {
   current: boolean;
 }
 
+/** 启动器新版本（GitHub Release） */
+export interface UpdateInfo {
+  version: string;
+  /** Release 页面 */
+  url: string;
+}
+
 /** 联机 Mod 支持的游戏版本和加载器（和 online_mod.rs 里的 BUILDS 一致） */
 /** 内置联机 Mod 的版本（和 online_mod.rs 的 VERSION 一致） */
 export const ONLINE_MOD_VERSION = "1.4.0";
@@ -531,6 +538,10 @@ export const api = {
 
   msLogin: (clientId: string): Promise<MsAccountInfo> => invoke("ms_login", { clientId }),
   msLoginCancel: (): Promise<void> => invoke("ms_login_cancel"),
+  /** 有没有打包时内置的微软 Client ID */
+  msBuiltinClientId: (): Promise<boolean> => (isTauri() ? invoke("ms_builtin_client_id") : Promise.resolve(false)),
+  /** GitHub 上有没有更新的启动器版本，没有时为 null */
+  checkUpdate: (): Promise<UpdateInfo | null> => (isTauri() ? invoke("check_update") : Promise.resolve(null)),
   msAccounts: (): Promise<MsAccountInfo[]> => (isTauri() ? invoke("ms_accounts") : Promise.resolve([])),
   msRemove: (id: string): Promise<void> => (isTauri() ? invoke("ms_remove", { id }) : Promise.resolve()),
   /** 游戏自带的 Steve / Alex 皮肤（data URL），从已安装的客户端里取；一个都没装时为 null */

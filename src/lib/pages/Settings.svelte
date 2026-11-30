@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { FolderOpen, X, Check, Download as DownloadIcon, ExternalLink, ImagePlus, Pipette } from "@lucide/svelte";
+  import { FolderOpen, X, Check, Download as DownloadIcon, ExternalLink, ImagePlus, Pipette, RefreshCw, LoaderCircle, CircleArrowUp } from "@lucide/svelte";
   import { ACCENTS, fill } from "$lib/theme";
   import { openUrl } from "@tauri-apps/plugin-opener";
   import { getVersion } from "@tauri-apps/api/app";
   import { appDataDir } from "@tauri-apps/api/path";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import Select from "$lib/components/Select.svelte";
-  import { settings, gameDirs, javas, javaOptions, toast, isTauri, fmtMem, installs, appearance, memory, library, nav, isPreload, type InstallTask } from "$lib/state.svelte";
+  import { settings, gameDirs, javas, javaOptions, toast, isTauri, fmtMem, installs, appearance, memory, library, nav, isPreload, launcher, type InstallTask } from "$lib/state.svelte";
 
   const isPreset = $derived(ACCENTS.some((a) => a.color.toLowerCase() === settings.accent.toLowerCase()));
   /** 当前背景材质对应的控件材质（卡片、下拉框、菜单都用它） */
@@ -30,6 +30,17 @@
   function link(url: string) {
     if (isTauri()) openUrl(url).catch((e) => toast.show(String(e)));
     else window.open(url, "_blank");
+  }
+
+  /** 手动检查新版本（启动后也会自动查一次） */
+  async function checkUpdate() {
+    if (!isTauri()) return toast.show("浏览器预览里不能检查更新");
+    try {
+      const u = await launcher.checkUpdate();
+      toast.show(u ? `有新版本 ${u.version}` : "已经是最新版本");
+    } catch (e) {
+      toast.show(`检查失败：${e}`);
+    }
   }
 
   /** 启动器自己的数据：账户、下载的 Java、皮肤缓存等 */
@@ -296,6 +307,14 @@
           <div class="lbl"><b>IMCL {version}</b><span>Tauri 开发的 Minecraft Java 版启动器</span></div>
         </div>
         <div class="ctl">
+          {#if launcher.update}
+            {@const up = launcher.update}
+            <button class="btn btn-sm btn-primary" onclick={() => link(up.url)} title="打开 GitHub 下载页面"><CircleArrowUp size={14} />下载新版本 {up.version}</button>
+          {:else}
+            <button class="btn btn-sm" onclick={checkUpdate} disabled={launcher.checking}>
+              {#if launcher.checking}<LoaderCircle size={14} class="spin" />{:else}<RefreshCw size={14} />{/if}检查更新
+            </button>
+          {/if}
           <button class="btn btn-sm" onclick={openDataDir} title="账户、下载的 Java、皮肤缓存都在这里"><FolderOpen size={14} />数据文件夹</button>
         </div>
       </div>

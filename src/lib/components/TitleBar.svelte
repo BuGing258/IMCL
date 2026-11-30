@@ -1,9 +1,10 @@
 <script lang="ts">
   import { smooth } from "$lib/motion";
   import { getCurrentWindow } from "@tauri-apps/api/window";
-  import { ChevronLeft, Minus, X } from "@lucide/svelte";
+  import { ChevronLeft, Minus, X, CircleArrowUp } from "@lucide/svelte";
   import { fade, fly } from "svelte/transition";
-  import { nav, PAGE_TITLES } from "$lib/state.svelte";
+  import { openUrl } from "@tauri-apps/plugin-opener";
+  import { nav, launcher, PAGE_TITLES } from "$lib/state.svelte";
   import DownloadsButton from "./DownloadsButton.svelte";
 
   // 在普通浏览器里预览时没有 Tauri，窗口按钮不做任何事
@@ -33,6 +34,13 @@
   </div>
 
   <div class="controls">
+    {#if launcher.update}
+      {@const up = launcher.update}
+      <!-- GitHub 上有新版本：点一下打开 Release 页面自己下载安装 -->
+      <button class="update" onclick={() => openUrl(up.url).catch(() => {})} title="打开下载页面" transition:fade={{ duration: 200 }}>
+        <CircleArrowUp size={14} />新版本 {up.version}
+      </button>
+    {/if}
     <DownloadsButton />
     <button class="wc" onclick={() => win?.minimize()} aria-label="最小化"><Minus size={16} /></button>
     <button class="wc close" onclick={() => win?.close()} aria-label="关闭"><X size={16} /></button>
@@ -112,7 +120,26 @@
   }
   .controls {
     display: flex;
+    align-items: center;
     height: 100%;
+  }
+  .update {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    margin-right: 6px;
+    padding: 0 10px;
+    border-radius: 13px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--red);
+    background: var(--red-soft);
+    white-space: nowrap;
+    transition: filter 0.15s var(--ease);
+  }
+  .update:hover {
+    filter: brightness(0.94);
   }
   .wc {
     width: 46px;

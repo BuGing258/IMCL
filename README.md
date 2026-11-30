@@ -84,9 +84,16 @@ Windows 上也可以直接双击 `dev.bat` 启动开发模式。
    帐户类型选择包含“个人 Microsoft 帐户”的选项，重定向 URI 留空
 2. 在应用的“身份验证”里打开“允许公共客户端流”
 3. 通过 [aka.ms/mce-reviewappid](https://aka.ms/mce-reviewappid) 申请调用 Minecraft 接口的权限，等待审核
-4. 把“应用程序(客户端) ID”填到启动器的账户页
+4. 把“应用程序(客户端) ID”填到启动器的账户页，或者写进 `src-tauri/ms-client-id.txt`
+   （也可以用环境变量 `IMCL_MS_CLIENT_ID`）后再打包，这样 ID 会编进程序，账户页不再显示填写的地方。
+   这个文件在 `.gitignore` 里，不会提交
 
 审核通过之前，登录会在最后一步失败（403）。
+
+## 检查更新
+
+启动器启动后会看一眼 GitHub 上最新的 Release，标签（如 `v1.5.3`）比当前版本新，就在标题栏提示，点一下打开下载页面。
+发新版本时改好 `tauri.conf.json` 等处的版本号、打包，再新建一个 Release 上传安装包就行。
 
 ## 项目结构
 

@@ -349,6 +349,18 @@ pub async fn ms_login(app: AppHandle, logins: State<'_, auth::Logins>, client_id
     r.map_err(err)
 }
 
+/// 有没有打包时内置的 Client ID（有的话界面上不显示填写的地方）
+#[tauri::command]
+pub fn ms_builtin_client_id() -> bool {
+    auth::builtin_client_id().is_some()
+}
+
+/// GitHub 上有没有更新的启动器版本
+#[tauri::command]
+pub async fn check_update() -> CmdResult<Option<crate::update::Update>> {
+    crate::update::check().await.map_err(err)
+}
+
 #[tauri::command]
 pub fn ms_login_cancel(logins: State<'_, auth::Logins>) {
     if let Some(c) = logins.0.lock().unwrap().take() {

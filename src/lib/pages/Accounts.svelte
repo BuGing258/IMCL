@@ -10,6 +10,7 @@
     skins,
     toast,
     settings,
+    launcher,
     isTauri,
     readSkinFile,
     ACCOUNT_LABELS,
@@ -76,7 +77,8 @@
   async function msLogin() {
     msErr = "";
     if (!isTauri()) return toast.show("浏览器预览里不能登录");
-    if (!settings.msClientId.trim()) {
+    // 打包时内置了 Client ID 就不用填（后端总是用内置的）
+    if (!launcher.builtinClientId && !settings.msClientId.trim()) {
       showClientId = true;
       msErr = "先填写 Client ID";
       return;
@@ -281,11 +283,14 @@
           {/if}
           {#if msErr}<p class="err-text">{msErr}</p>{/if}
 
+          <!-- 打包时内置了 Client ID（见 src-tauri/build.rs）就不显示；从源码自己编译、没有提供 ID 时才需要自己填 -->
+          {#if launcher.builtinClientId === false}
           <button class="fold" onclick={() => (showClientId = !showClientId)}>
             <ChevronDown size={14} class={showClientId ? "rot" : ""} />Client ID 设置
             {#if settings.msClientId}<span class="badge green">已填写</span>{:else}<span class="badge amber">未填写</span>{/if}
           </button>
-          {#if showClientId}
+          {/if}
+          {#if showClientId && launcher.builtinClientId === false}
             <div class="cid" transition:slide={{ duration: 240, easing: smooth }}>
               <input
                 class="input mono"
